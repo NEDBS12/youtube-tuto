@@ -1,0 +1,16 @@
+spring:
+  main:
+    web-application-type: none
+  datasource:
+    url: jdbc:postgresql://localhost:5544/cvdemo
+    username: postgres
+    password: demo                # local demo only
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      embedding:
+        model: bge-m3
+    vectorstore:
+      pgvector:
+        initialize-schema: true   # creates the vector_store table
+        dimensions: 1024          # must match the bge-m3 vector size

@@ -1,0 +1,783 @@
+{
+ "title": "cv-to-pgvector",
+ "steps": [],
+ "scenes": [
+  {
+   "type": "title",
+   "chapter": "Introduction",
+   "kicker": "Spring AI + pgvector · for beginners",
+   "title": "How a CV becomes\n[[searchable by meaning]]",
+   "subtitle": "Split it, turn it into numbers, save it in pgvector",
+   "lines": [
+    {
+     "say": "Imagine you give a CV to an AI app, and ask: does this person help young people learn?"
+    },
+    {
+     "say": "The CV never says young people. It says: I teach programming to teenagers. And yet, the app finds it."
+    },
+    {
+     "say": "Today, I'll show you how that works. We'll follow one CV, from a PDF file to a database called pgvector. No AI knowledge needed.",
+     "tts": "Today, I'll show you how that works. We'll follow one C V, from a P D F file, to a database called P G vector. No A I knowledge needed.",
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "chapter": "The problem",
+   "kicker": "**01** · The problem",
+   "heading": "Same idea, [[different words]]",
+   "left": {
+    "title": "Search by words",
+    "body": "You search: **young people**\n\nThe CV says: **teenagers**\n\n✗ No match.\nThe letters are different."
+   },
+   "right": {
+    "title": "Search by meaning",
+    "body": "You search: **young people**\n\nThe CV says: **teenagers**\n\n✓ Match!\nThe meaning is close."
+   },
+   "lines": [
+    {
+     "say": "Let's start with the problem. A normal search compares letters.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "If you search for young people, and the CV says teenagers, you get nothing. The words are different.",
+     "tts": "If you search for young people, and the C V says teenagers, you get nothing. The words are different.",
+     "do": [
+      {
+       "k": "show",
+       "el": "left"
+      }
+     ]
+    },
+    {
+     "say": "What we want is a search that compares meaning. Young people and teenagers mean almost the same thing, so it should match.",
+     "do": [
+      {
+       "k": "show",
+       "el": "arrow"
+      },
+      {
+       "k": "show",
+       "el": "right",
+       "at": 0.4
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "rows",
+   "chapter": "The tools",
+   "kicker": "**02** · The tools",
+   "heading": "Three tools, [[one job each]]",
+   "rows": [
+    {
+     "label": "Spring AI",
+     "text": "The Java library that connects everything"
+    },
+    {
+     "label": "Embedding model (bge-m3)",
+     "text": "Turns text into a list of numbers"
+    },
+    {
+     "label": "pgvector",
+     "text": "Lets PostgreSQL store and compare those lists"
+    }
+   ],
+   "lines": [
+    {
+     "say": "We need three tools. Let me introduce them.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "Spring AI is a library for Java developers. It gives your Spring Boot app ready-made parts to work with AI.",
+     "tts": "Spring A I is a library for Java developers. It gives your Spring Boot app ready-made parts to work with A I.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row1"
+      }
+     ]
+    },
+    {
+     "say": "An embedding model is an AI model that reads text, and answers with a list of numbers. Ours is called bge-m3, and it runs free on your own computer, with Ollama.",
+     "tts": "An embedding model is an A I model that reads text, and answers with a list of numbers. Ours is called B G E M 3, and it runs free on your own computer, with Ollama.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row2"
+      }
+     ]
+    },
+    {
+     "say": "And pgvector is an extension for PostgreSQL, a very popular database. It teaches PostgreSQL to store those lists of numbers, and to compare them.",
+     "tts": "And P G vector is an extension for Postgres, a very popular database. It teaches Postgres to store those lists of numbers, and to compare them.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row3"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "shot",
+   "chapter": "The big picture",
+   "kicker": "**03** · The big picture",
+   "heading": "From PDF to database in [[4 stages]]",
+   "img": "slides/pipeline.png",
+   "bare": true,
+   "zoom": 0.02,
+   "lines": [
+    {
+     "say": "Here's the whole journey, in four stages.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      },
+      {
+       "k": "show",
+       "el": "frame"
+      }
+     ]
+    },
+    {
+     "say": "One: read the PDF. Two: split the text into small pieces. Three: turn each piece into numbers. Four: save everything in the database.",
+     "tts": "One: read the P D F. Two: split the text into small pieces. Three: turn each piece into numbers. Four: save everything in the database."
+    },
+    {
+     "say": "Keep this picture in mind. We'll now take the stages one by one.",
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "chapter": "Stage 1: read the CV",
+   "kicker": "**04** · Stage 1: read",
+   "heading": "Get the [[plain text]]",
+   "items": [
+    "A PDF holds layout. We only want the **words**",
+    "**TikaDocumentReader** opens PDF, Word and more",
+    "Result: a **Document** = text + information about it"
+   ],
+   "card": {
+    "title": "JAVA",
+    "code": "new TikaDocumentReader(file)\n    .read()"
+   },
+   "lines": [
+    {
+     "say": "Stage one: read the file. A PDF is made for the eyes, with fonts and positions. We only want the words.",
+     "tts": "Stage one: read the file. A P D F is made for the eyes, with fonts and positions. We only want the words.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      },
+      {
+       "k": "show",
+       "el": "item1"
+      }
+     ]
+    },
+    {
+     "say": "Spring AI has a reader for that, based on a tool called Apache Tika. It opens PDF, Word, and many other formats.",
+     "tts": "Spring A I has a reader for that, based on a tool called Apache Teeka. It opens P D F, Word, and many other formats.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item2"
+      },
+      {
+       "k": "show",
+       "el": "card",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "say": "The result is a Document. That's Spring AI's word for a piece of text, plus some information about it.",
+     "tts": "The result is a Document. That's Spring A I's word for a piece of text, plus some information about it.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item3"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "chapter": "Stage 2: split it",
+   "kicker": "**05** · Stage 2: split",
+   "heading": "Cut the text into [[chunks]]",
+   "items": [
+    "One small piece = **one clear idea**",
+    "**Token**: a short word, or part of a word",
+    "At most **300 tokens** per chunk",
+    "**50 tokens** repeated: the overlap"
+   ],
+   "card": {
+    "title": "JAVA",
+    "code": "TokenTextSplitter.builder()\n    .withChunkSize(300)\n    .withChunkOverlap(50)\n    .build();"
+   },
+   "lines": [
+    {
+     "say": "Stage two: split the text into pieces. We call them chunks.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "Why not keep the CV whole? Because one list of numbers for a whole CV mixes everything: jobs, studies, hobbies. Small pieces keep each idea clear.",
+     "tts": "Why not keep the C V whole? Because one list of numbers for a whole C V mixes everything: jobs, studies, hobbies. Small pieces keep each idea clear.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item1"
+      }
+     ]
+    },
+    {
+     "say": "We measure chunks in tokens. A token is a small piece of text, often a short word, or part of a longer one.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item2"
+      }
+     ]
+    },
+    {
+     "say": "Our chunks have at most 300 tokens. The splitter tries to cut at the end of a sentence or a line, not in the middle.",
+     "tts": "Our chunks have at most three hundred tokens. The splitter tries to cut at the end of a sentence or a line, not in the middle.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item3"
+      },
+      {
+       "k": "show",
+       "el": "card",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "say": "And 50 tokens are repeated from one chunk to the next. That's the overlap. Let me show you why.",
+     "tts": "And fifty tokens are repeated from one chunk to the next. That's the overlap. Let me show you why.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item4"
+      }
+     ],
+     "hold": 0.4
+    }
+   ]
+  },
+  {
+   "type": "shot",
+   "chapter": "See the real chunks",
+   "kicker": "**05** · Stage 2: split",
+   "heading": "Our CV became [[3 chunks]]",
+   "img": "slides/chunks.png",
+   "bare": true,
+   "zoom": 0.02,
+   "lines": [
+    {
+     "say": "This is what really happened to our sample CV. It became three chunks.",
+     "tts": "This is what really happened to our sample C V. It became three chunks.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      },
+      {
+       "k": "show",
+       "el": "frame"
+      }
+     ]
+    },
+    {
+     "say": "Look at the yellow text. The end of chunk one appears again at the start of chunk two. And the end of chunk two starts chunk three."
+    },
+    {
+     "say": "It's like a TV series that begins with: previously on. If a cut falls in a bad place, the next chunk still has some context.",
+     "tts": "It's like a T V series that begins with: previously on. If a cut falls in a bad place, the next chunk still has some context.",
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "chapter": "Stage 3: turn text into numbers",
+   "kicker": "**06** · Stage 3: embed",
+   "heading": "Turn meaning into [[numbers]]",
+   "items": [
+    "The model reads a chunk and returns a list of numbers",
+    "The list is a **vector**, also called an **embedding**",
+    "Think of it as an **address on a map of meanings**"
+   ],
+   "card": {
+    "title": "CHUNK 1, FOR REAL",
+    "code": "[-0.056511246,\n -0.036794964,\n -0.037676975,\n ... 1,021 more]"
+   },
+   "lines": [
+    {
+     "say": "Stage three is the clever part. Each chunk goes to the embedding model, and comes back as a list of numbers.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      },
+      {
+       "k": "show",
+       "el": "item1",
+       "at": 1
+      }
+     ]
+    },
+    {
+     "say": "That list is called a vector, or an embedding. With our model, it always has 1,024 numbers.",
+     "tts": "That list is called a vector, or an embedding. With our model, it always has one thousand and twenty-four numbers.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item2"
+      },
+      {
+       "k": "show",
+       "el": "card",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "say": "You can't read these numbers yourself, and you don't need to. Think of them as an address on a map of meanings.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item3"
+      }
+     ],
+     "hold": 0.4
+    }
+   ]
+  },
+  {
+   "type": "shot",
+   "chapter": "The map of meanings",
+   "kicker": "**06** · Stage 3: embed",
+   "heading": "Close meaning = [[close on the map]]",
+   "img": "slides/map.png",
+   "bare": true,
+   "zoom": 0.02,
+   "lines": [
+    {
+     "say": "Here's that map, simplified to two dimensions.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      },
+      {
+       "k": "show",
+       "el": "frame"
+      }
+     ]
+    },
+    {
+     "say": "Texts with a close meaning get addresses close to each other. Young people learning is next to teaching teenagers."
+    },
+    {
+     "say": "Event streaming is near Kafka, a tool for sending messages between programs. And trail running is somewhere else."
+    },
+    {
+     "say": "So searching by meaning becomes simple: put the question on the map, and take its nearest neighbours.",
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "chapter": "Stage 4: save it in pgvector",
+   "kicker": "**07** · Stage 4: save",
+   "heading": "One chunk = [[one row]]",
+   "items": [
+    "**id**: identifies the row",
+    "**content**: the text of the chunk",
+    "**metadata**: labels, like `type: cv`",
+    "**embedding**: the 1,024 numbers"
+   ],
+   "card": {
+    "title": "ONE ROW IN VECTOR_STORE",
+    "code": "id:        4034fc1c-...\ncontent:   Alex Martin Java...\nmetadata:  type = cv\n           chunk_index = 0\nembedding: [-0.0565, ...]"
+   },
+   "lines": [
+    {
+     "say": "Stage four: save. Spring AI creates a table called vector_store. Each chunk is one row, with four columns.",
+     "tts": "Stage four: save. Spring A I creates a table called vector store. Each chunk is one row, with four columns.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      },
+      {
+       "k": "show",
+       "el": "card",
+       "at": 1
+      }
+     ]
+    },
+    {
+     "say": "An id, to identify the row. The content, which is the chunk's text.",
+     "tts": "An I D, to identify the row. The content, which is the chunk's text.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item1"
+      },
+      {
+       "k": "show",
+       "el": "item2"
+      }
+     ]
+    },
+    {
+     "say": "The metadata: extra labels. We add one that says type: cv, so we can find the CV rows later.",
+     "tts": "The metadata: extra labels. We add one that says type, C V, so we can find the C V rows later.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item3"
+      }
+     ]
+    },
+    {
+     "say": "And the embedding, in a column of type vector. That type doesn't exist in plain PostgreSQL. It comes from pgvector.",
+     "tts": "And the embedding, in a column of type vector. That type doesn't exist in plain Postgres. It comes from P G vector.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item4"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "chapter": "The Java code",
+   "kicker": "**08** · The code",
+   "heading": "The whole thing [[in Java]]",
+   "items": [
+    "**Read** and **split**",
+    "No text? **Stop** early",
+    "**Label** each chunk",
+    "**Delete** the old CV",
+    "**Add** = embed + save"
+   ],
+   "card": {
+    "title": "REPLACECV(FILE), SHORTENED",
+    "code": "chunks = splitter.apply(\n  new TikaDocumentReader(file)\n    .read());\nif (chunks.isEmpty()) throw ...\nchunks.forEach(c ->\n  c.getMetadata()\n   .put(\"type\", \"cv\"));\nvectorStore.delete(\n  \"type == 'cv'\");\nvectorStore.add(chunks);"
+   },
+   "lines": [
+    {
+     "say": "Now look at the Java method. You already understand every line.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      },
+      {
+       "k": "show",
+       "el": "card"
+      }
+     ]
+    },
+    {
+     "say": "Read the file, and split it. If there's no text, stop with an error, before touching the old CV.",
+     "tts": "Read the file, and split it. If there's no text, stop with an error, before touching the old C V.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item1"
+      },
+      {
+       "k": "show",
+       "el": "item2"
+      }
+     ]
+    },
+    {
+     "say": "Put the label cv on each chunk. Then delete the old CV, because this app keeps one CV at a time.",
+     "tts": "Put the label C V on each chunk. Then delete the old C V, because this app keeps one C V at a time.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item3"
+      },
+      {
+       "k": "show",
+       "el": "item4"
+      }
+     ]
+    },
+    {
+     "say": "And finally, add. This one line does two stages: it calls the embedding model, then saves the rows.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item5"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "rows",
+   "chapter": "Test: ask a question",
+   "kicker": "**09** · The test",
+   "heading": "“Does this person help [[young people learn?]]”",
+   "rows": [
+    {
+     "label": "Score 0.554 · chunk 3",
+     "text": "“I teach programming to teenagers…”"
+    },
+    {
+     "label": "Score 0.424 · chunk 1",
+     "text": "Profile, bank and retail jobs"
+    },
+    {
+     "label": "Score 0.416 · chunk 2",
+     "text": "Logistics job and projects"
+    }
+   ],
+   "banner": "✓ Found by meaning, not by exact words",
+   "lines": [
+    {
+     "say": "Does it work? I ran it, and asked: does this person help young people learn?",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "The question also becomes a vector. Then pgvector compares it with the three chunks, and gives each one a score. Higher means closer in meaning.",
+     "tts": "The question also becomes a vector. Then P G vector compares it with the three chunks, and gives each one a score. Higher means closer in meaning."
+    },
+    {
+     "say": "First place, with 0.554: chunk three. The one about teaching programming to teenagers.",
+     "tts": "First place, with zero point five five four: chunk three. The one about teaching programming to teenagers.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row1"
+      }
+     ]
+    },
+    {
+     "say": "The two other chunks are clearly behind.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row2"
+      },
+      {
+       "k": "show",
+       "el": "row3"
+      }
+     ]
+    },
+    {
+     "say": "The sentence says teenagers, not young people. The meaning was enough.",
+     "do": [
+      {
+       "k": "show",
+       "el": "banner"
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "chapter": "Common mistakes",
+   "kicker": "**10** · Watch out",
+   "heading": "4 [[beginner mistakes]]",
+   "cards": [
+    {
+     "title": "Wrong dimensions",
+     "text": "`dimensions: 1024` must match bge-m3"
+    },
+    {
+     "title": "Switching models",
+     "text": "New model = new map. Save your documents again"
+    },
+    {
+     "title": "Model not downloaded",
+     "text": "Run `ollama pull bge-m3` first"
+    },
+    {
+     "title": "Scanned CVs",
+     "text": "A picture of text may contain no text to read"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Before you try it, four mistakes to avoid.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "One: the wrong size. The dimensions in your settings must match your model. For bge-m3, that's 1,024.",
+     "tts": "One: the wrong size. The dimensions in your settings must match your model. For B G E M 3, that's one thousand and twenty-four.",
+     "do": [
+      {
+       "k": "show",
+       "el": "card1"
+      }
+     ]
+    },
+    {
+     "say": "Two: changing the model later. Each model has its own map, so you must save your documents again.",
+     "do": [
+      {
+       "k": "show",
+       "el": "card2"
+      }
+     ]
+    },
+    {
+     "say": "Three: forgetting to download the model. Run ollama pull bge-m3 first.",
+     "tts": "Three: forgetting to download the model. Run ollama pull, B G E M 3, first.",
+     "do": [
+      {
+       "k": "show",
+       "el": "card3"
+      }
+     ]
+    },
+    {
+     "say": "And four: scanned CVs. If the PDF is only a picture, there may be no text to read.",
+     "tts": "And four: scanned C Vs. If the P D F is only a picture, there may be no text to read.",
+     "do": [
+      {
+       "k": "show",
+       "el": "card4"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "chapter": "Recap",
+   "heading": "Remember [[3 things]]",
+   "items": [
+    "**Split**: small chunks, with a little overlap",
+    "**Embed**: each chunk becomes an address on a map",
+    "**Save**: pgvector stores it and finds the nearest"
+   ],
+   "lines": [
+    {
+     "say": "Let's recap. Three ideas to remember.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "Split: a CV becomes small chunks, with a little overlap.",
+     "tts": "Split: a C V becomes small chunks, with a little overlap.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item1"
+      }
+     ]
+    },
+    {
+     "say": "Embed: each chunk becomes a vector, an address on the map of meanings.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item2"
+      }
+     ]
+    },
+    {
+     "say": "Save: pgvector keeps the text and its vector in PostgreSQL, and finds the nearest ones when you ask a question.",
+     "tts": "Save: P G vector keeps the text and its vector in Postgres, and finds the nearest ones when you ask a question.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item3"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "outro",
+   "title": "Thanks for [[watching]]",
+   "subtitle": "Demo project, sample CV and slides: in the description",
+   "lines": [
+    {
+     "say": "The full demo project, the sample CV, and these slides as a PowerPoint file are linked in the description.",
+     "tts": "The full demo project, the sample C V, and these slides as a PowerPoint file, are linked in the description.",
+     "do": [
+      {
+       "k": "show",
+       "el": "line1"
+      }
+     ]
+    },
+    {
+     "say": "If this helped, subscribe to Zero Cost AI for more free tutorials. See you in the next one!",
+     "tts": "If this helped, subscribe to Zero Cost A I for more free tutorials. See you in the next one!",
+     "do": [
+      {
+       "k": "show",
+       "el": "line2"
+      }
+     ],
+     "hold": 1.5
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+services:
+  pgvector:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: cvdemo
+      POSTGRES_PASSWORD: demo   # local demo only
+    ports:
+      - "5544:5432"

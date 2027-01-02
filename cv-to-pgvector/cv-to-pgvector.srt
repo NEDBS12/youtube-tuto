@@ -1,0 +1,220 @@
+1
+00:00:00,600 --> 00:00:05,732
+Imagine you give a CV to an AI app, and ask: does this person help young people learn?
+
+2
+00:00:06,182 --> 00:00:12,971
+The CV never says young people. It says: I teach programming to teenagers. And yet, the app finds it.
+
+3
+00:00:13,421 --> 00:00:22,700
+Today, I'll show you how that works. We'll follow one CV, from a PDF file to a database called pgvector. No AI knowledge needed.
+
+4
+00:00:24,250 --> 00:00:27,461
+Let's start with the problem. A normal search compares letters.
+
+5
+00:00:27,911 --> 00:00:33,451
+If you search for young people, and the CV says teenagers, you get nothing. The words are different.
+
+6
+00:00:33,901 --> 00:00:40,377
+What we want is a search that compares meaning. Young people and teenagers mean almost the same thing, so it should match.
+
+7
+00:00:41,827 --> 00:00:44,292
+We need three tools. Let me introduce them.
+
+8
+00:00:44,742 --> 00:00:50,929
+Spring AI is a library for Java developers. It gives your Spring Boot app ready-made parts to work with AI.
+
+9
+00:00:51,379 --> 00:01:01,769
+An embedding model is an AI model that reads text, and answers with a list of numbers. Ours is called bge-m3, and it runs free on your own computer, with Ollama.
+
+10
+00:01:02,219 --> 00:01:10,690
+And pgvector is an extension for PostgreSQL, a very popular database. It teaches PostgreSQL to store those lists of numbers, and to compare them.
+
+11
+00:01:12,140 --> 00:01:14,178
+Here's the whole journey, in four stages.
+
+12
+00:01:14,628 --> 00:01:24,400
+One: read the PDF. Two: split the text into small pieces. Three: turn each piece into numbers. Four: save everything in the database.
+
+13
+00:01:24,850 --> 00:01:28,252
+Keep this picture in mind. We'll now take the stages one by one.
+
+14
+00:01:29,702 --> 00:01:36,851
+Stage one: read the file. A PDF is made for the eyes, with fonts and positions. We only want the words.
+
+15
+00:01:37,301 --> 00:01:44,940
+Spring AI has a reader for that, based on a tool called Apache Tika. It opens PDF, Word, and many other formats.
+
+16
+00:01:45,390 --> 00:01:51,087
+The result is a Document. That's Spring AI's word for a piece of text, plus some information about it.
+
+17
+00:01:52,537 --> 00:01:56,482
+Stage two: split the text into pieces. We call them chunks.
+
+18
+00:01:56,932 --> 00:02:06,679
+Why not keep the CV whole? Because one list of numbers for a whole CV mixes everything: jobs, studies, hobbies. Small pieces keep each idea clear.
+
+19
+00:02:07,129 --> 00:02:13,574
+We measure chunks in tokens. A token is a small piece of text, often a short word, or part of a longer one.
+
+20
+00:02:14,024 --> 00:02:20,402
+Our chunks have at most 300 tokens. The splitter tries to cut at the end of a sentence or a line, not in the middle.
+
+21
+00:02:20,852 --> 00:02:26,244
+And 50 tokens are repeated from one chunk to the next. That's the overlap. Let me show you why.
+
+22
+00:02:27,594 --> 00:02:31,504
+This is what really happened to our sample CV. It became three chunks.
+
+23
+00:02:31,954 --> 00:02:38,310
+Look at the yellow text. The end of chunk one appears again at the start of chunk two. And the end of chunk two starts chunk three.
+
+24
+00:02:38,760 --> 00:02:46,164
+It's like a TV series that begins with: previously on. If a cut falls in a bad place, the next chunk still has some context.
+
+25
+00:02:47,614 --> 00:02:53,682
+Stage three is the clever part. Each chunk goes to the embedding model, and comes back as a list of numbers.
+
+26
+00:02:54,132 --> 00:03:00,152
+That list is called a vector, or an embedding. With our model, it always has 1,024 numbers.
+
+27
+00:03:00,602 --> 00:03:06,309
+You can't read these numbers yourself, and you don't need to. Think of them as an address on a map of meanings.
+
+28
+00:03:07,659 --> 00:03:10,165
+Here's that map, simplified to two dimensions.
+
+29
+00:03:10,615 --> 00:03:16,610
+Texts with a close meaning get addresses close to each other. Young people learning is next to teaching teenagers.
+
+30
+00:03:17,060 --> 00:03:23,387
+Event streaming is near Kafka, a tool for sending messages between programs. And trail running is somewhere else.
+
+31
+00:03:23,837 --> 00:03:29,184
+So searching by meaning becomes simple: put the question on the map, and take its nearest neighbours.
+
+32
+00:03:30,634 --> 00:03:37,775
+Stage four: save. Spring AI creates a table called vector_store. Each chunk is one row, with four columns.
+
+33
+00:03:38,225 --> 00:03:42,537
+An id, to identify the row. The content, which is the chunk's text.
+
+34
+00:03:42,987 --> 00:03:49,385
+The metadata: extra labels. We add one that says type: cv, so we can find the CV rows later.
+
+35
+00:03:49,835 --> 00:03:56,432
+And the embedding, in a column of type vector. That type doesn't exist in plain PostgreSQL. It comes from pgvector.
+
+36
+00:03:57,882 --> 00:04:01,261
+Now look at the Java method. You already understand every line.
+
+37
+00:04:01,711 --> 00:04:07,457
+Read the file, and split it. If there's no text, stop with an error, before touching the old CV.
+
+38
+00:04:07,907 --> 00:04:13,735
+Put the label cv on each chunk. Then delete the old CV, because this app keeps one CV at a time.
+
+39
+00:04:14,185 --> 00:04:20,594
+And finally, add. This one line does two stages: it calls the embedding model, then saves the rows.
+
+40
+00:04:22,044 --> 00:04:26,441
+Does it work? I ran it, and asked: does this person help young people learn?
+
+41
+00:04:26,891 --> 00:04:34,824
+The question also becomes a vector. Then pgvector compares it with the three chunks, and gives each one a score. Higher means closer in meaning.
+
+42
+00:04:35,274 --> 00:04:41,857
+First place, with 0.554: chunk three. The one about teaching programming to teenagers.
+
+43
+00:04:42,307 --> 00:04:44,410
+The two other chunks are clearly behind.
+
+44
+00:04:44,860 --> 00:04:48,826
+The sentence says teenagers, not young people. The meaning was enough.
+
+45
+00:04:50,376 --> 00:04:52,630
+Before you try it, four mistakes to avoid.
+
+46
+00:04:53,080 --> 00:05:00,856
+One: the wrong size. The dimensions in your settings must match your model. For bge-m3, that's 1,024.
+
+47
+00:05:01,306 --> 00:05:07,061
+Two: changing the model later. Each model has its own map, so you must save your documents again.
+
+48
+00:05:07,511 --> 00:05:13,105
+Three: forgetting to download the model. Run ollama pull bge-m3 first.
+
+49
+00:05:13,555 --> 00:05:19,622
+And four: scanned CVs. If the PDF is only a picture, there may be no text to read.
+
+50
+00:05:21,072 --> 00:05:23,555
+Let's recap. Three ideas to remember.
+
+51
+00:05:24,005 --> 00:05:27,723
+Split: a CV becomes small chunks, with a little overlap.
+
+52
+00:05:28,173 --> 00:05:32,406
+Embed: each chunk becomes a vector, an address on the map of meanings.
+
+53
+00:05:32,856 --> 00:05:38,550
+Save: pgvector keeps the text and its vector in PostgreSQL, and finds the nearest ones when you ask a question.
+
+54
+00:05:40,000 --> 00:05:45,965
+The full demo project, the sample CV, and these slides as a PowerPoint file are linked in the description.
+
+55
+00:05:46,415 --> 00:05:51,537
+If this helped, subscribe to Zero Cost AI for more free tutorials. See you in the next one!
+
