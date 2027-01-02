@@ -1,0 +1,252 @@
+1
+00:00:00,600 --> 00:00:05,045
+Your tests pass on your laptop. Then the app hits the real database, and it breaks.
+
+2
+00:00:05,495 --> 00:00:09,594
+Or worse: your tests can't even start, because there's no database running.
+
+3
+00:00:10,044 --> 00:00:19,679
+In this video, I'll explain what Testcontainers is, how it works, and we'll test a real Spring Boot repository against a real PostgreSQL database, step by step.
+
+4
+00:00:21,229 --> 00:00:22,731
+So, what is Testcontainers?
+
+5
+00:00:23,181 --> 00:00:28,064
+It's a Java library that starts real services for your tests, inside Docker containers.
+
+6
+00:00:28,514 --> 00:00:34,093
+A real PostgreSQL, a real Kafka, a real Redis. Anything that has a Docker image.
+
+7
+00:00:34,543 --> 00:00:38,828
+They're throwaway. Each one is created for your tests, and removed when they're done.
+
+8
+00:00:39,278 --> 00:00:44,327
+And you control everything from your test code. No database to install, no script to run first.
+
+9
+00:00:45,777 --> 00:00:47,361
+Here's what happens when you run the test.
+
+10
+00:00:47,811 --> 00:00:52,321
+First, Testcontainers asks Docker to start the PostgreSQL image you chose.
+
+11
+00:00:52,771 --> 00:01:01,698
+It waits until the database is ready. And it maps port 5432 to a random free port on your machine, so it never clashes with anything else that's running.
+
+12
+00:01:02,148 --> 00:01:08,759
+Then, Spring Boot's @ServiceConnection hands the database address, user name and password to your app.
+
+13
+00:01:09,209 --> 00:01:12,248
+When the tests finish, the container is stopped and removed.
+
+14
+00:01:12,698 --> 00:01:15,640
+So every run starts from a fresh, real database.
+
+15
+00:01:17,090 --> 00:01:18,059
+So when should you use it?
+
+16
+00:01:18,509 --> 00:01:24,464
+For pure business logic, keep plain unit tests, with mocks. They're fast, and they don't need a database.
+
+17
+00:01:24,914 --> 00:01:36,660
+Many projects test the database layer with H2, an in-memory database. But H2 is not PostgreSQL. A query that works in H2 can behave differently, or fail, in production.
+
+18
+00:01:37,110 --> 00:01:47,494
+Use Testcontainers when your code talks to a real service: repositories, custom queries, migrations. The one requirement: Docker, on your laptop and in your CI.
+
+19
+00:01:49,044 --> 00:01:56,774
+Our example: a Spring Boot app that stores books in PostgreSQL. We want to test one repository method: find books by author.
+
+20
+00:01:57,224 --> 00:02:03,755
+Right now, the test can't even start. By the end, it runs against a real PostgreSQL, and passes.
+
+21
+00:02:05,305 --> 00:02:08,673
+Here's the project. A Book entity, with a title and an author.
+
+22
+00:02:09,123 --> 00:02:16,018
+And a Spring Data repository, with one query method: findByAuthor. Spring writes the SQL from the method name.
+
+23
+00:02:16,468 --> 00:02:20,662
+The app connects to PostgreSQL on localhost, port 5432.
+
+24
+00:02:21,112 --> 00:02:27,457
+Here's my test. It saves two books, then checks that findByAuthor returns only Emma, by Jane Austen.
+
+25
+00:02:27,907 --> 00:02:29,178
+I run the tests with Maven.
+
+26
+00:02:29,843 --> 00:02:34,656
+Connection refused. There's no database on my machine, so Spring can't even start.
+
+27
+00:02:35,106 --> 00:02:45,697
+I could install PostgreSQL, create the user, and remember to start it before every test run. And so would every teammate, and the CI server. Testcontainers does all of that for us.
+
+28
+00:02:46,647 --> 00:02:48,570
+Step one: add the dependencies.
+
+29
+00:02:49,020 --> 00:02:52,180
+In the pom.xml, I add three test dependencies.
+
+30
+00:02:52,630 --> 00:02:55,944
+spring-boot-testcontainers connects Spring Boot to the containers.
+
+31
+00:02:56,394 --> 00:03:00,771
+testcontainers-junit-jupiter starts and stops them with your JUnit 5 tests.
+
+32
+00:03:01,221 --> 00:03:05,655
+And testcontainers-postgresql gives us a ready-made PostgreSQL container.
+
+33
+00:03:06,105 --> 00:03:09,619
+No version numbers: the Spring Boot parent already manages them.
+
+34
+00:03:10,569 --> 00:03:13,030
+Step two: start a container from the test.
+
+35
+00:03:13,480 --> 00:03:19,128
+I add @Testcontainers on the class. It tells JUnit to manage the containers in this class.
+
+36
+00:03:19,578 --> 00:03:20,889
+Then I declare the container.
+
+37
+00:03:23,739 --> 00:03:29,920
+The image name picks the exact database: PostgreSQL 17. Use the same version as production.
+
+38
+00:03:30,370 --> 00:03:34,298
+@Container marks the field that Testcontainers starts and stops.
+
+39
+00:03:34,748 --> 00:03:45,339
+And it's static. A static container starts once, before the first test, and it's shared by every test in the class. Without static, you'd get a new database for every single test method.
+
+40
+00:03:46,289 --> 00:03:48,603
+Step three: connect Spring to the container.
+
+41
+00:03:49,053 --> 00:03:57,820
+That's the job of @ServiceConnection. Spring Boot reads the container's real address, user name and password, and uses them for the data source.
+
+42
+00:03:58,270 --> 00:04:03,580
+So in this test, the localhost settings are replaced by the container's settings, with its random port.
+
+43
+00:04:04,030 --> 00:04:11,023
+The older way was @DynamicPropertySource, where you copy those values yourself. With @ServiceConnection, it's one annotation.
+
+44
+00:04:11,973 --> 00:04:13,997
+Step four: write the test itself.
+
+45
+00:04:14,447 --> 00:04:19,970
+I inject the real repository, save two books, and check that only Jane Austen's book comes back.
+
+46
+00:04:22,820 --> 00:04:29,131
+Look: there's no mock, and no fake data source. This test runs the real SQL, on a real PostgreSQL.
+
+47
+00:04:30,081 --> 00:04:33,288
+Step five: run the test. Docker must be running.
+
+48
+00:04:33,738 --> 00:04:34,980
+Same command as before.
+
+49
+00:04:35,674 --> 00:04:42,683
+Testcontainers starts the PostgreSQL container. The first time, Docker downloads the image, so it takes a bit longer.
+
+50
+00:04:43,133 --> 00:04:46,924
+Spring connects to it, Hibernate creates the table, and the test runs.
+
+51
+00:04:47,374 --> 00:04:50,507
+One test, zero failures. Build success.
+
+52
+00:04:50,957 --> 00:04:54,950
+And when it's done, the container is removed. Nothing is left on your machine.
+
+53
+00:04:56,700 --> 00:04:58,301
+Four tips, from experience.
+
+54
+00:04:58,751 --> 00:05:06,264
+One: pin the image version, like postgres 17 alpine. Never latest, or your tests can change without you changing anything.
+
+55
+00:05:06,714 --> 00:05:12,415
+Two: use static containers. One database per test class is much faster than one per test.
+
+56
+00:05:12,865 --> 00:05:18,399
+Three: keep your fast unit tests. Use containers for the tests that really talk to the database.
+
+57
+00:05:18,849 --> 00:05:22,797
+And four: your CI needs Docker too, or these tests can't start there.
+
+58
+00:05:24,347 --> 00:05:25,056
+Let's recap.
+
+59
+00:05:25,506 --> 00:05:29,177
+Testcontainers starts real services in Docker, right from your tests.
+
+60
+00:05:29,627 --> 00:05:35,440
+@Testcontainers and @Container start the database, and @ServiceConnection connects Spring Boot to it.
+
+61
+00:05:35,890 --> 00:05:38,672
+So you test against the same database you run in production.
+
+62
+00:05:40,122 --> 00:05:44,913
+The full project from this video is linked in the description, so you can run the test yourself.
+
+63
+00:05:45,363 --> 00:05:51,535
+If this helped, like the video, and subscribe to Zero Cost AI for more free tutorials. See you in the next one!
+

@@ -1,0 +1,878 @@
+{
+ "title": "testcontainers-spring-boot",
+ "steps": [
+  "Add dependencies",
+  "Start a container",
+  "Connect Spring",
+  "Write the test",
+  "Run the test"
+ ],
+ "scenes": [
+  {
+   "type": "title",
+   "chapter": "Introduction",
+   "kicker": "Spring Boot testing · explained step by step",
+   "title": "Testcontainers\n[[Explained]]",
+   "subtitle": "Test your Spring Boot app against a real PostgreSQL database",
+   "lines": [
+    {
+     "say": "Your tests pass on your laptop. Then the app hits the real database, and it breaks."
+    },
+    {
+     "say": "Or worse: your tests can't even start, because there's no database running."
+    },
+    {
+     "say": "In this video, I'll explain what Testcontainers is, how it works, and we'll test a real Spring Boot repository against a real PostgreSQL database, step by step.",
+     "tts": "In this video, I'll explain what Testcontainers is, how it works, and we'll test a real Spring Boot repository against a real Postgres Q L database, step by step.",
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "chapter": "What is Testcontainers?",
+   "kicker": "**01** · The concept",
+   "heading": "What is [[Testcontainers]]?",
+   "items": [
+    "A Java library that starts **real services** for your tests, in **Docker**",
+    "Databases, message brokers, anything with a Docker image",
+    "**Throwaway**: created for the tests, removed after them",
+    "Controlled from **your test code**: no manual setup"
+   ],
+   "card": {
+    "title": "A REAL DATABASE IN YOUR TEST",
+    "code": "@Container\nstatic PostgreSQLContainer postgres =\n  new PostgreSQLContainer(\n    \"postgres:17-alpine\");\n\n// = a real PostgreSQL 17\n//   for this test class"
+   },
+   "lines": [
+    {
+     "say": "So, what is Testcontainers?",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "It's a Java library that starts real services for your tests, inside Docker containers.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item1"
+      },
+      {
+       "k": "show",
+       "el": "card",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "say": "A real PostgreSQL, a real Kafka, a real Redis. Anything that has a Docker image.",
+     "tts": "A real Postgres Q L, a real Kafka, a real Redis. Anything that has a Docker image.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item2"
+      }
+     ]
+    },
+    {
+     "say": "They're throwaway. Each one is created for your tests, and removed when they're done.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item3"
+      }
+     ]
+    },
+    {
+     "say": "And you control everything from your test code. No database to install, no script to run first.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item4"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "rows",
+   "chapter": "How it works",
+   "kicker": "**02** · How it works",
+   "heading": "What happens when a test [[runs]]",
+   "rows": [
+    {
+     "label": "1 · Start",
+     "text": "Docker starts postgres:17-alpine"
+    },
+    {
+     "label": "2 · Wait + map the port",
+     "text": "Port 5432 → a random free port on your machine"
+    },
+    {
+     "label": "3 · Connect",
+     "text": "@ServiceConnection gives Spring the URL and login"
+    },
+    {
+     "label": "4 · Clean up",
+     "text": "After the tests, the container is stopped and removed"
+    }
+   ],
+   "banner": "✓ Every run starts from a fresh, real database",
+   "lines": [
+    {
+     "say": "Here's what happens when you run the test.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "First, Testcontainers asks Docker to start the PostgreSQL image you chose.",
+     "tts": "First, Testcontainers asks Docker to start the Postgres Q L image you chose.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row1"
+      }
+     ]
+    },
+    {
+     "say": "It waits until the database is ready. And it maps port 5432 to a random free port on your machine, so it never clashes with anything else that's running.",
+     "tts": "It waits until the database is ready. And it maps port fifty-four thirty-two to a random free port on your machine, so it never clashes with anything else that's running.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row2"
+      }
+     ]
+    },
+    {
+     "say": "Then, Spring Boot's @ServiceConnection hands the database address, user name and password to your app.",
+     "tts": "Then, Spring Boot's service connection annotation hands the database address, user name and password to your app.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row3"
+      }
+     ]
+    },
+    {
+     "say": "When the tests finish, the container is stopped and removed.",
+     "do": [
+      {
+       "k": "show",
+       "el": "row4"
+      }
+     ]
+    },
+    {
+     "say": "So every run starts from a fresh, real database.",
+     "do": [
+      {
+       "k": "show",
+       "el": "banner"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "chapter": "When to use it",
+   "kicker": "**03** · When to use it",
+   "heading": "H2 or mocks vs [[Testcontainers]]",
+   "left": {
+    "title": "Fake it · H2 in memory, or mocks",
+    "body": "**Good for** fast unit tests of\nyour business logic\n\n• H2 is a **different** database\n• Postgres-specific SQL may behave\n  differently, or not run at all\n• Passes in tests, fails in production"
+   },
+   "right": {
+    "title": "Real it · Testcontainers",
+    "body": "**Use it when** your code talks to\na database, a broker, a cache\n\n• The **same** database as production\n• Repositories, queries, migrations\n• Needs Docker where tests run\n  (your laptop and your CI)"
+   },
+   "lines": [
+    {
+     "say": "So when should you use it?",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "For pure business logic, keep plain unit tests, with mocks. They're fast, and they don't need a database.",
+     "do": [
+      {
+       "k": "show",
+       "el": "left"
+      }
+     ]
+    },
+    {
+     "say": "Many projects test the database layer with H2, an in-memory database. But H2 is not PostgreSQL. A query that works in H2 can behave differently, or fail, in production.",
+     "tts": "Many projects test the database layer with H 2, an in-memory database. But H 2 is not Postgres Q L. A query that works in H 2 can behave differently, or fail, in production."
+    },
+    {
+     "say": "Use Testcontainers when your code talks to a real service: repositories, custom queries, migrations. The one requirement: Docker, on your laptop and in your CI.",
+     "do": [
+      {
+       "k": "show",
+       "el": "arrow"
+      },
+      {
+       "k": "show",
+       "el": "right",
+       "at": 0.5
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "chapter": "Our example",
+   "kicker": "**04** · Our example",
+   "heading": "Test a [[book repository]]",
+   "left": {
+    "title": "Before · ./mvnw test",
+    "code": "Connection to localhost:5432\nrefused.\n\nTests run: 1, Errors: 1\nBUILD FAILURE"
+   },
+   "right": {
+    "title": "After · same test, real PostgreSQL",
+    "code": "Container postgres:17-alpine\nstarted\n\nTests run: 1, Failures: 0\nBUILD SUCCESS"
+   },
+   "lines": [
+    {
+     "say": "Our example: a Spring Boot app that stores books in PostgreSQL. We want to test one repository method: find books by author.",
+     "tts": "Our example: a Spring Boot app that stores books in Postgres Q L. We want to test one repository method: find books by author.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      },
+      {
+       "k": "show",
+       "el": "left",
+       "at": 2.0
+      }
+     ]
+    },
+    {
+     "say": "Right now, the test can't even start. By the end, it runs against a real PostgreSQL, and passes.",
+     "tts": "Right now, the test can't even start. By the end, it runs against a real Postgres Q L, and passes.",
+     "do": [
+      {
+       "k": "show",
+       "el": "arrow"
+      },
+      {
+       "k": "show",
+       "el": "right",
+       "at": 0.5
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "type": "screen",
+   "chapter": "The problem, live",
+   "project": "books-app",
+   "kicker": "**DEMO** · The problem",
+   "lines": [
+    {
+     "say": "Here's the project. A Book entity, with a title and an author.",
+     "do": [
+      {
+       "k": "file",
+       "path": "src/main/java/com/example/books/BooksApplication.java",
+       "open": false,
+       "text": "package com.example.books;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class BooksApplication {\n    public static void main(String[] args) {\n        SpringApplication.run(BooksApplication.class, args);\n    }\n}\n"
+      },
+      {
+       "k": "file",
+       "path": "src/main/resources/application.properties",
+       "open": false,
+       "text": "spring.datasource.url=jdbc:postgresql://localhost:5432/books\nspring.datasource.username=books\nspring.datasource.password=books\nspring.jpa.hibernate.ddl-auto=update\n"
+      },
+      {
+       "k": "file",
+       "path": "pom.xml",
+       "open": false,
+       "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <parent>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-parent</artifactId>\n    <version>4.2.1</version>\n  </parent>\n  <groupId>com.example</groupId>\n  <artifactId>books</artifactId>\n  <version>0.0.1-SNAPSHOT</version>\n  <properties>\n    <java.version>25</java.version>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-data-jpa</artifactId>\n    </dependency>\n    <dependency>\n      <groupId>org.postgresql</groupId>\n      <artifactId>postgresql</artifactId>\n      <scope>runtime</scope>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-data-jpa-test</artifactId>\n      <scope>test</scope>\n    </dependency>\n  </dependencies>\n</project>\n"
+      },
+      {
+       "k": "file",
+       "path": "src/main/java/com/example/books/Book.java",
+       "text": "package com.example.books;\n\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.Id;\n\n@Entity\npublic class Book {\n    @Id @GeneratedValue\n    private Long id;\n    private String title;\n    private String author;\n\n    protected Book() {}\n\n    public Book(String title, String author) {\n        this.title = title;\n        this.author = author;\n    }\n\n    public String getTitle() { return title; }\n    public String getAuthor() { return author; }\n}\n"
+      }
+     ]
+    },
+    {
+     "say": "And a Spring Data repository, with one query method: findByAuthor. Spring writes the SQL from the method name.",
+     "tts": "And a Spring Data repository, with one query method: find by author. Spring writes the SQL from the method name.",
+     "do": [
+      {
+       "k": "file",
+       "path": "src/main/java/com/example/books/BookRepository.java",
+       "text": "package com.example.books;\n\nimport java.util.List;\nimport org.springframework.data.jpa.repository.JpaRepository;\n\npublic interface BookRepository extends JpaRepository<Book, Long> {\n    List<Book> findByAuthor(String author);\n}\n"
+      },
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "findByAuthor",
+       "label": "Spring writes the SQL",
+       "dur": 5,
+       "at": 1.5
+      }
+     ]
+    },
+    {
+     "say": "The app connects to PostgreSQL on localhost, port 5432.",
+     "tts": "The app connects to Postgres Q L on localhost, port fifty-four thirty-two.",
+     "do": [
+      {
+       "k": "open",
+       "path": "src/main/resources/application.properties"
+      },
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "localhost:5432",
+       "label": "Needs a running database",
+       "dur": 4.5,
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "say": "Here's my test. It saves two books, then checks that findByAuthor returns only Emma, by Jane Austen.",
+     "tts": "Here's my test. It saves two books, then checks that find by author returns only Emma, by Jane Austen.",
+     "do": [
+      {
+       "k": "file",
+       "path": "src/test/java/com/example/books/BookRepositoryTest.java",
+       "text": "package com.example.books;\n\nimport static org.assertj.core.api.Assertions.assertThat;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\n\n@SpringBootTest\nclass BookRepositoryTest {\n\n    @Autowired\n    BookRepository books;\n\n    @Test\n    void findsBooksByAuthor() {\n        books.save(new Book(\"Dune\", \"Frank Herbert\"));\n        books.save(new Book(\"Emma\", \"Jane Austen\"));\n\n        assertThat(books.findByAuthor(\"Jane Austen\"))\n                .extracting(Book::getTitle)\n                .containsExactly(\"Emma\");\n    }\n}\n"
+      },
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "containsExactly",
+       "label": "The check",
+       "dur": 4.5,
+       "at": 3.0
+      }
+     ]
+    },
+    {
+     "say": "I run the tests with Maven.",
+     "do": [
+      {
+       "k": "cmd",
+       "text": "./mvnw test",
+       "cps": 14,
+       "out": [
+        "[ERROR] Connection to localhost:5432 refused.",
+        "  Check that the hostname and port are correct",
+        "  and that the postmaster is accepting TCP/IP",
+        "  connections.",
+        "",
+        "[ERROR] Tests run: 1, Failures: 0, Errors: 1",
+        "[ERROR] BUILD FAILURE"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Connection refused. There's no database on my machine, so Spring can't even start.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "term",
+       "match": "Connection to localhost",
+       "label": "No database running",
+       "dur": 5
+      }
+     ]
+    },
+    {
+     "say": "I could install PostgreSQL, create the user, and remember to start it before every test run. And so would every teammate, and the CI server. Testcontainers does all of that for us.",
+     "tts": "I could install Postgres Q L, create the user, and remember to start it before every test run. And so would every teammate, and the C I server. Testcontainers does all of that for us.",
+     "hold": 0.5
+    },
+    {
+     "say": "Step one: add the dependencies.",
+     "do": [
+      {
+       "k": "step",
+       "n": 1
+      },
+      {
+       "k": "clear"
+      }
+     ]
+    },
+    {
+     "say": "In the pom.xml, I add three test dependencies.",
+     "tts": "In the pom dot X M L, I add three test dependencies.",
+     "do": [
+      {
+       "k": "file",
+       "path": "pom.xml",
+       "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <parent>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-parent</artifactId>\n    <version>4.2.1</version>\n  </parent>\n  <groupId>com.example</groupId>\n  <artifactId>books</artifactId>\n  <version>0.0.1-SNAPSHOT</version>\n  <properties>\n    <java.version>25</java.version>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-data-jpa</artifactId>\n    </dependency>\n    <dependency>\n      <groupId>org.postgresql</groupId>\n      <artifactId>postgresql</artifactId>\n      <scope>runtime</scope>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-data-jpa-test</artifactId>\n      <scope>test</scope>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-testcontainers</artifactId>\n      <scope>test</scope>\n    </dependency>\n    <dependency>\n      <groupId>org.testcontainers</groupId>\n      <artifactId>testcontainers-junit-jupiter</artifactId>\n      <scope>test</scope>\n    </dependency>\n    <dependency>\n      <groupId>org.testcontainers</groupId>\n      <artifactId>testcontainers-postgresql</artifactId>\n      <scope>test</scope>\n    </dependency>\n  </dependencies>\n</project>\n"
+      }
+     ]
+    },
+    {
+     "say": "spring-boot-testcontainers connects Spring Boot to the containers.",
+     "tts": "Spring boot testcontainers connects Spring Boot to the containers.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "spring-boot-testcontainers",
+       "label": "Spring Boot ↔ containers",
+       "dur": 4.5
+      }
+     ]
+    },
+    {
+     "say": "testcontainers-junit-jupiter starts and stops them with your JUnit 5 tests.",
+     "tts": "Testcontainers junit jupiter starts and stops them with your JUnit five tests.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "testcontainers-junit-jupiter",
+       "label": "JUnit 5 lifecycle",
+       "dur": 4.5
+      }
+     ]
+    },
+    {
+     "say": "And testcontainers-postgresql gives us a ready-made PostgreSQL container.",
+     "tts": "And testcontainers postgres Q L gives us a ready-made Postgres Q L container.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "testcontainers-postgresql",
+       "label": "The PostgreSQL module",
+       "dur": 4.5
+      }
+     ]
+    },
+    {
+     "say": "No version numbers: the Spring Boot parent already manages them.",
+     "hold": 0.5
+    },
+    {
+     "say": "Step two: start a container from the test.",
+     "do": [
+      {
+       "k": "step",
+       "n": 2
+      },
+      {
+       "k": "file",
+       "path": "src/test/java/com/example/books/BookRepositoryTest.java",
+       "text": "package com.example.books;\n\nimport static org.assertj.core.api.Assertions.assertThat;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\nimport org.springframework.boot.testcontainers.service.connection.ServiceConnection;\nimport org.testcontainers.junit.jupiter.Container;\nimport org.testcontainers.junit.jupiter.Testcontainers;\nimport org.testcontainers.postgresql.PostgreSQLContainer;\n\n@SpringBootTest\n@Testcontainers\nclass BookRepositoryTest {\n\n"
+      }
+     ]
+    },
+    {
+     "say": "I add @Testcontainers on the class. It tells JUnit to manage the containers in this class.",
+     "tts": "I add the Testcontainers annotation on the class. It tells JUnit to manage the containers in this class.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "@Testcontainers",
+       "label": "Manages the containers",
+       "dur": 5
+      }
+     ]
+    },
+    {
+     "say": "Then I declare the container.",
+     "do": [
+      {
+       "k": "type",
+       "path": "src/test/java/com/example/books/BookRepositoryTest.java",
+       "text": "    @Container\n    @ServiceConnection\n    static PostgreSQLContainer postgres = new PostgreSQLContainer(\"postgres:17-alpine\");\n\n",
+       "cps": 34
+      }
+     ]
+    },
+    {
+     "say": "The image name picks the exact database: PostgreSQL 17. Use the same version as production.",
+     "tts": "The image name picks the exact database: Postgres Q L seventeen. Use the same version as production.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "postgres:17-alpine",
+       "label": "Same version as production",
+       "dur": 5
+      }
+     ]
+    },
+    {
+     "say": "@Container marks the field that Testcontainers starts and stops.",
+     "tts": "The Container annotation marks the field that Testcontainers starts and stops.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "@Container",
+       "label": "Started + stopped for you",
+       "dur": 4.5
+      }
+     ]
+    },
+    {
+     "say": "And it's static. A static container starts once, before the first test, and it's shared by every test in the class. Without static, you'd get a new database for every single test method.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "static PostgreSQLContainer",
+       "label": "static = one container per class",
+       "dur": 7
+      }
+     ],
+     "hold": 0.5
+    },
+    {
+     "say": "Step three: connect Spring to the container.",
+     "do": [
+      {
+       "k": "step",
+       "n": 3
+      }
+     ]
+    },
+    {
+     "say": "That's the job of @ServiceConnection. Spring Boot reads the container's real address, user name and password, and uses them for the data source.",
+     "tts": "That's the job of the service connection annotation. Spring Boot reads the container's real address, user name and password, and uses them for the data source.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "@ServiceConnection",
+       "label": "Spring gets URL + login",
+       "dur": 6
+      }
+     ]
+    },
+    {
+     "say": "So in this test, the localhost settings are replaced by the container's settings, with its random port.",
+     "do": [
+      {
+       "k": "open",
+       "path": "src/main/resources/application.properties"
+      },
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "spring.datasource.url",
+       "label": "Replaced in the test",
+       "dur": 5,
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "say": "The older way was @DynamicPropertySource, where you copy those values yourself. With @ServiceConnection, it's one annotation.",
+     "tts": "The older way was dynamic property source, where you copy those values yourself. With service connection, it's one annotation.",
+     "do": [
+      {
+       "k": "note",
+       "dur": 6.5,
+       "title": "Two ways to connect Spring",
+       "rows": [
+        [
+         "`@ServiceConnection`",
+         "one annotation"
+        ],
+        [
+         "`@DynamicPropertySource`",
+         "copy URL, user, password yourself"
+        ]
+       ]
+      }
+     ],
+     "hold": 0.5
+    },
+    {
+     "say": "Step four: write the test itself.",
+     "do": [
+      {
+       "k": "step",
+       "n": 4
+      },
+      {
+       "k": "open",
+       "path": "src/test/java/com/example/books/BookRepositoryTest.java"
+      }
+     ]
+    },
+    {
+     "say": "I inject the real repository, save two books, and check that only Jane Austen's book comes back.",
+     "do": [
+      {
+       "k": "type",
+       "path": "src/test/java/com/example/books/BookRepositoryTest.java",
+       "text": "    @Autowired\n    BookRepository books;\n\n    @Test\n    void findsBooksByAuthor() {\n        books.save(new Book(\"Dune\", \"Frank Herbert\"));\n        books.save(new Book(\"Emma\", \"Jane Austen\"));\n\n        assertThat(books.findByAuthor(\"Jane Austen\"))\n                .extracting(Book::getTitle)\n                .containsExactly(\"Emma\");\n    }\n}\n",
+       "cps": 38
+      }
+     ]
+    },
+    {
+     "say": "Look: there's no mock, and no fake data source. This test runs the real SQL, on a real PostgreSQL.",
+     "tts": "Look: there's no mock, and no fake data source. This test runs the real SQL, on a real Postgres Q L.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "editor",
+       "match": "findByAuthor(\"Jane Austen\")",
+       "label": "Real SQL, real PostgreSQL",
+       "dur": 5.5
+      }
+     ],
+     "hold": 0.5
+    },
+    {
+     "say": "Step five: run the test. Docker must be running.",
+     "do": [
+      {
+       "k": "step",
+       "n": 5
+      },
+      {
+       "k": "clear"
+      }
+     ]
+    },
+    {
+     "say": "Same command as before.",
+     "do": [
+      {
+       "k": "cmd",
+       "text": "./mvnw test",
+       "cps": 14,
+       "out": [
+        "Creating container for image: postgres:17-alpine",
+        "Container postgres:17-alpine started",
+        "",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] BUILD SUCCESS"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Testcontainers starts the PostgreSQL container. The first time, Docker downloads the image, so it takes a bit longer.",
+     "tts": "Testcontainers starts the Postgres Q L container. The first time, Docker downloads the image, so it takes a bit longer.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "term",
+       "match": "Container postgres:17-alpine started",
+       "label": "A real PostgreSQL 17",
+       "dur": 6
+      }
+     ]
+    },
+    {
+     "say": "Spring connects to it, Hibernate creates the table, and the test runs."
+    },
+    {
+     "say": "One test, zero failures. Build success.",
+     "do": [
+      {
+       "k": "callout",
+       "target": "term",
+       "match": "Tests run: 1, Failures: 0",
+       "label": "Real database, test passes",
+       "dur": 5.5
+      }
+     ]
+    },
+    {
+     "say": "And when it's done, the container is removed. Nothing is left on your machine.",
+     "do": [
+      {
+       "k": "cmd",
+       "text": "docker ps",
+       "cps": 14,
+       "out": [
+        "CONTAINER ID   IMAGE   COMMAND   CREATED   STATUS"
+       ]
+      }
+     ],
+     "hold": 0.8
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "chapter": "Tips",
+   "kicker": "**TIPS** · From a Spring expert",
+   "heading": "4 tips for [[Testcontainers]]",
+   "cards": [
+    {
+     "title": "Pin the image version",
+     "text": "`postgres:17-alpine`, not `latest`"
+    },
+    {
+     "title": "Use static containers",
+     "text": "One database per class, not per test"
+    },
+    {
+     "title": "Keep unit tests too",
+     "text": "Containers for integration tests only"
+    },
+    {
+     "title": "Docker in CI",
+     "text": "Your CI runner needs Docker as well"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Four tips, from experience.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "One: pin the image version, like postgres 17 alpine. Never latest, or your tests can change without you changing anything.",
+     "tts": "One: pin the image version, like postgres seventeen alpine. Never latest, or your tests can change without you changing anything.",
+     "do": [
+      {
+       "k": "show",
+       "el": "card1"
+      }
+     ]
+    },
+    {
+     "say": "Two: use static containers. One database per test class is much faster than one per test.",
+     "do": [
+      {
+       "k": "show",
+       "el": "card2"
+      }
+     ]
+    },
+    {
+     "say": "Three: keep your fast unit tests. Use containers for the tests that really talk to the database.",
+     "do": [
+      {
+       "k": "show",
+       "el": "card3"
+      }
+     ]
+    },
+    {
+     "say": "And four: your CI needs Docker too, or these tests can't start there.",
+     "tts": "And four: your C I needs Docker too, or these tests can't start there.",
+     "do": [
+      {
+       "k": "show",
+       "el": "card4"
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "chapter": "Recap",
+   "heading": "Recap",
+   "items": [
+    "Testcontainers = **real services in Docker**, started by your tests",
+    "`@Testcontainers` + `@Container` start it, `@ServiceConnection` connects Spring",
+    "Test against the [[same database as production]]"
+   ],
+   "lines": [
+    {
+     "say": "Let's recap.",
+     "do": [
+      {
+       "k": "show",
+       "el": "heading"
+      }
+     ]
+    },
+    {
+     "say": "Testcontainers starts real services in Docker, right from your tests.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item1"
+      }
+     ]
+    },
+    {
+     "say": "@Testcontainers and @Container start the database, and @ServiceConnection connects Spring Boot to it.",
+     "tts": "The Testcontainers and Container annotations start the database, and service connection connects Spring Boot to it.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item2"
+      }
+     ]
+    },
+    {
+     "say": "So you test against the same database you run in production.",
+     "do": [
+      {
+       "k": "show",
+       "el": "item3"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "type": "outro",
+   "title": "Thanks for [[watching]]",
+   "subtitle": "The full project is linked in the description",
+   "lines": [
+    {
+     "say": "The full project from this video is linked in the description, so you can run the test yourself.",
+     "do": [
+      {
+       "k": "show",
+       "el": "line1"
+      }
+     ]
+    },
+    {
+     "say": "If this helped, like the video, and subscribe to Zero Cost AI for more free tutorials. See you in the next one!",
+     "do": [
+      {
+       "k": "show",
+       "el": "line2"
+      }
+     ],
+     "hold": 1.5
+    }
+   ]
+  }
+ ]
+}
