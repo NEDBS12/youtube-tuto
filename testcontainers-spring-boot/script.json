@@ -121,7 +121,6 @@
      "text": "After the tests, the container is stopped and removed"
     }
    ],
-   "banner": "✓ Every run starts from a fresh, real database",
    "lines": [
     {
      "say": "Here's what happens when you run the test.",
@@ -173,12 +172,6 @@
     },
     {
      "say": "So every run starts from a fresh, real database.",
-     "do": [
-      {
-       "k": "show",
-       "el": "banner"
-      }
-     ],
      "hold": 0.5
     }
    ]

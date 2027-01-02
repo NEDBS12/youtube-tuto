@@ -1,0 +1,19 @@
+{
+ "draft_url": "https://medium.com/p/8525e017ab2c/edit",
+ "user": "@zero-cost-ai",
+ "images": 12,
+ "video_embedded": true,
+ "captions": 12,
+ "saved": true,
+ "via": "chrome",
+ "paste": "clipboard",
+ "verified": {
+  "text": 9259,
+  "imgs": 12
+ },
+ "status": "public",
+ "url": "https://medium.com/@zero-cost-ai/testcontainers-explained-test-spring-boot-with-a-real-postgresql-8525e017ab2c",
+ "title": "Testcontainers Explained: Test Spring Boot with a Real PostgreSQL",
+ "video": "https://www.youtube.com/watch?v=1qrxM71Ir3Q",
+ "time": "2027-01-02 17:52"
+}
