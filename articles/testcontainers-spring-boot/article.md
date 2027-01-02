@@ -2,7 +2,7 @@
 title: Testcontainers Explained: Test Spring Boot with a Real PostgreSQL
 subtitle: What Testcontainers is, how it works, and how to test a Spring Boot repository against a real database in 5 steps.
 tags: Spring Boot, Java, Testing, Docker, Software Development
-video: https://www.youtube.com/watch?v=1qrxM71Ir3Q
+video: https://www.youtube.com/watch?v=pGK0bZs1Zvs
 slug: testcontainers-spring-boot
 ---
 
