@@ -1,0 +1,218 @@
+{
+ "title": "intellij-jvm-target-fix",
+ "steps": ["Read the error", "Find the cause", "Fix A: update", "Fix B: use Maven", "Test it"],
+ "scenes": [
+  {
+   "type": "title",
+   "chapter": "Introduction",
+   "kicker": "Java + IntelliJ · fix it step by step",
+   "title": "Fix \"configured for\n[[JVM target 5]]\"",
+   "subtitle": "Why IntelliJ fails when Maven works, and two ways to fix it",
+   "lines": [
+    {"say": "You open your Spring Boot project in IntelliJ, click build, and get this: cannot compile module, configured for JVM target 5."},
+    {"say": "The strange part? The same project builds perfectly from the terminal."},
+    {"say": "In this video, you'll learn what this error really means, why it happens, and two ways to fix it, while keeping Java 27.", "hold": 0.6}
+   ]
+  },
+  {
+   "type": "bullets",
+   "chapter": "What the error means",
+   "kicker": "**01** · The error",
+   "heading": "What the error [[really says]]",
+   "items": [
+    "**JVM target**: the Java version your compiled classes are built for",
+    "**Target 5**: IntelliJ's old default. It means it **couldn't read** your real version",
+    "**Fallback SDK 25**: no project JDK found, so IntelliJ used **its own** Java 25 runtime",
+    "Modern Java can't build for Java 5, so the build stops"
+   ],
+   "card": {
+    "title": "THE ERROR",
+    "code": "java: Cannot compile module 'demo'\nconfigured for JVM target 5:\nthe specified fallback SDK\nversion 25 does not support\nthe required jvm target 5."
+   },
+   "lines": [
+    {"say": "Let's read the error piece by piece.", "do": [{"k": "show", "el": "heading"}, {"k": "show", "el": "card", "at": 0.6}]},
+    {"say": "The JVM target is the Java version your compiled classes are built for.", "do": [{"k": "show", "el": "item1"}]},
+    {"say": "Target 5 is a very old default. You never asked for it. IntelliJ uses it when it couldn't read the version from your project.", "do": [{"k": "show", "el": "item2"}]},
+    {"say": "Fallback SDK 25 means IntelliJ found no JDK for the project, so it fell back to the Java 25 runtime it ships with.", "tts": "Fallback S D K twenty-five means IntelliJ found no J D K for the project, so it fell back to the Java twenty-five runtime it ships with.", "do": [{"k": "show", "el": "item3"}]},
+    {"say": "And a modern Java compiler can't build for Java 5 anymore. So the build stops.", "do": [{"k": "show", "el": "item4"}], "hold": 0.5}
+   ]
+  },
+  {
+   "type": "rows",
+   "chapter": "Why it happens",
+   "kicker": "**02** · The cause",
+   "heading": "Why IntelliJ [[gets it wrong]]",
+   "rows": [
+    {"label": "pom.xml", "text": "java.version = 27"},
+    {"label": "IntelliJ imports Maven", "text": "Your IntelliJ doesn't know Java 27 yet"},
+    {"label": "No JDK registered", "text": "Falls back to target 5 + its own Java 25"}
+   ],
+   "banner": "✓ Maven itself is fine: the problem is only in IntelliJ",
+   "lines": [
+    {"say": "So why does this happen?", "do": [{"k": "show", "el": "heading"}]},
+    {"say": "Your pom.xml asks for Java 27.", "tts": "Your pom dot X M L asks for Java twenty-seven.", "do": [{"k": "show", "el": "row1"}]},
+    {"say": "When IntelliJ imports the Maven project, it translates that number into its own settings. But an IntelliJ release that is older than your Java version doesn't know it.", "do": [{"k": "show", "el": "row2"}]},
+    {"say": "On top of that, no JDK is registered in IntelliJ. So it falls back to target 5, and its own Java 25.", "do": [{"k": "show", "el": "row3"}]},
+    {"say": "The key point: Maven itself is fine. The problem is only inside IntelliJ.", "do": [{"k": "show", "el": "banner"}], "hold": 0.5}
+   ]
+  },
+  {
+   "type": "compare",
+   "chapter": "Two ways to fix it",
+   "kicker": "**03** · Pick a fix",
+   "heading": "Two ways to [[fix it]]",
+   "left": {"title": "Fix A · update IntelliJ (recommended)", "body": "**Use when** you can update the IDE\n\n• Java 27 support: IntelliJ **2026.2+**\n• Register JDK 27\n• Reload Maven, rebuild\n\nFull editor support for Java 27"},
+   "right": {"title": "Fix B · let Maven build", "body": "**Use when** you can't update right now\n\n• Register JDK 27\n• Delegate build/run to Maven\n• Rebuild\n\nBuilds work; the editor may still\nflag brand-new Java features"},
+   "lines": [
+    {"say": "There are two fixes. Both keep Java 27.", "do": [{"k": "show", "el": "heading"}]},
+    {"say": "Fix A, the recommended one: update IntelliJ. Java 27 support arrived in version 2026.2. Then you register your JDK and reload Maven.", "tts": "Fix A, the recommended one: update IntelliJ. Java twenty-seven support arrived in version twenty twenty-six point two. Then you register your J D K and reload Maven.", "do": [{"k": "show", "el": "left"}]},
+    {"say": "Fix B is for when you can't update right now. You let Maven do the build for IntelliJ. It works, but the editor may still underline the newest Java features.", "do": [{"k": "show", "el": "arrow"}, {"k": "show", "el": "right", "at": 0.5}], "hold": 0.6}
+   ]
+  },
+  {
+   "type": "compare",
+   "chapter": "Our example",
+   "kicker": "**04** · Our example",
+   "heading": "A Spring Boot app on [[Java 27]]",
+   "left": {"title": "Before · IntelliJ build", "code": "java: Cannot compile module 'demo'\nconfigured for JVM target 5 ...\n\nBuild failed"},
+   "right": {"title": "After · same project", "code": "[INFO] BUILD SUCCESS\n\nRunning on Java 27"},
+   "lines": [
+    {"say": "Our example is a small Spring Boot app, set to Java 27. IntelliJ refuses to build it.", "do": [{"k": "show", "el": "heading"}, {"k": "show", "el": "left", "at": 1.0}]},
+    {"say": "By the end, it builds, and it prints: running on Java 27.", "do": [{"k": "show", "el": "arrow"}, {"k": "show", "el": "right", "at": 0.5}], "hold": 0.6}
+   ]
+  },
+  {
+   "type": "screen",
+   "chapter": "The problem, live",
+   "project": "demo-app",
+   "kicker": "**DEMO** · The problem",
+   "lines": [
+    {"say": "Here's the project. The pom.xml uses the Spring Boot parent, and sets java.version to 27.", "tts": "Here's the project. The pom dot X M L uses the Spring Boot parent, and sets java dot version to twenty-seven.", "do": [
+     {"k": "file", "path": "src/main/java/com/example/demo/DemoApplication.java", "open": false, "text": "package com.example.demo;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class DemoApplication {\n    public static void main(String[] args) {\n        SpringApplication.run(DemoApplication.class, args);\n        System.out.println(\"Running on Java \" + Runtime.version().feature());\n    }\n}\n"},
+     {"k": "file", "path": "pom.xml", "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <parent>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-parent</artifactId>\n    <version>4.2.1</version>\n  </parent>\n  <groupId>com.example</groupId>\n  <artifactId>demo</artifactId>\n  <version>0.0.1-SNAPSHOT</version>\n  <properties>\n    <java.version>27</java.version>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter</artifactId>\n    </dependency>\n  </dependencies>\n</project>\n"},
+     {"k": "callout", "at": 2.5, "dur": 4.5, "target": "editor", "match": "<java.version>27", "label": "We want Java 27"}
+    ]},
+    {"say": "I click Build Project in IntelliJ, and here's the error.", "do": [
+     {"k": "note", "dur": 6, "title": "IntelliJ · Build > Build Project", "text": "java: Cannot compile module 'demo' configured for JVM target 5: the specified fallback SDK version 25 does not support the required jvm target 5."}
+    ]},
+    {"say": "Step one: read the error, and check it with Claude Code.", "do": [{"k": "step", "n": 1}]},
+    {"say": "I start Claude Code in the project folder, and paste the error.", "do": [
+     {"k": "cmd", "text": "claude", "cps": 12},
+     {"k": "claude", "at": 1.0},
+     {"k": "cprompt", "at": 1.6, "text": "Fix: java: Cannot compile module 'demo' configured for JVM target 5", "cps": 30}
+    ]},
+    {"say": "Claude doesn't guess. It reads the pom.xml, and checks which Java is installed.", "tts": "Claude doesn't guess. It reads the pom dot X M L, and checks which Java is installed.", "do": [
+     {"k": "cout", "lines": ["tool:Read(pom.xml)", "res:Read 21 lines", "tool:Bash(java -version)", "res:openjdk version \"27.0.1\""], "dur": 2.0},
+     {"k": "callout", "at": 2.4, "dur": 4, "target": "term", "match": "openjdk version", "label": "JDK 27 is installed"}
+    ]},
+    {"say": "Then it builds the project with Maven, from the terminal.", "do": [
+     {"k": "cout", "lines": ["tool:Bash(./mvnw compile)", "res:[INFO] BUILD SUCCESS"], "dur": 1.2},
+     {"k": "callout", "at": 1.4, "dur": 5, "target": "term", "match": "BUILD SUCCESS", "label": "Maven builds fine"}
+    ]},
+    {"say": "Build success. That's the most useful clue: the code and Maven are fine. The problem is IntelliJ's configuration.", "do": [
+     {"k": "cout", "lines": ["", "ai:Maven compiles for Java 27 without errors.", "The error comes from IntelliJ's import: it", "did not recognise Java 27, and no JDK is", "registered, so it fell back to target 5."], "dur": 2.5}
+    ], "hold": 0.5},
+    {"say": "Step two: find the exact cause. I'll write it down in a checklist as we go.", "do": [{"k": "step", "n": 2}, {"k": "open", "path": "FIX-CHECKLIST.md", "at": 0.6}]},
+    {"say": "First, the Java version the project asks for, and the JDK you have installed.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "# Fix: \"configured for JVM target 5\"\n\n## 1. Check the cause\n- pom.xml: java.version = 27\n- Terminal: java -version  (JDK 27 installed?)\n", "cps": 30}
+    ]},
+    {"say": "Then Maven, from the terminal. If it says build success, you know the problem is in IntelliJ.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "- Terminal: ./mvnw compile  (BUILD SUCCESS = Maven is fine)\n", "cps": 30},
+     {"k": "callout", "at": 2.2, "dur": 4, "target": "editor", "match": "BUILD SUCCESS = Maven", "label": "Rules out your code"}
+    ]},
+    {"say": "And finally, your IntelliJ version, under Help, About.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "- IntelliJ: Help > About (Java 27 needs 2026.2 or newer)\n", "cps": 30}
+    ]},
+    {"say": "Each IntelliJ release knows the Java versions that existed when it came out. Java 26 support came in 2026.1, and Java 27 in 2026.2.", "tts": "Each IntelliJ release knows the Java versions that existed when it came out. Java twenty-six support came in twenty twenty-six point one, and Java twenty-seven in twenty twenty-six point two.", "do": [
+     {"k": "note", "dur": 8, "title": "First IntelliJ version to support", "rows": [["Java 26", "IntelliJ IDEA 2026.1"], ["Java 27", "IntelliJ IDEA 2026.2"]]}
+    ]},
+    {"say": "My IntelliJ was 2025.3. So it simply didn't know Java 27. That's the whole mystery.", "tts": "My IntelliJ was twenty twenty-five point three. So it simply didn't know Java twenty-seven. That's the whole mystery.", "hold": 0.5},
+    {"say": "Step three: fix A, update IntelliJ. This is the fix I recommend.", "do": [{"k": "step", "n": 3}]},
+    {"say": "Go to Help, Check for Updates, and install a version that supports Java 27.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "\n## 2. Fix A: update IntelliJ (recommended)\n- Help > Check for Updates\n", "cps": 30}
+    ]},
+    {"say": "Next, register your JDK. Open File, Project Structure, SDKs. Click plus, then Add JDK from disk, and pick your JDK 27 folder.", "tts": "Next, register your J D K. Open File, Project Structure, S D Ks. Click plus, then Add J D K from disk, and pick your J D K twenty-seven folder.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "- File > Project Structure > SDKs > + > Add JDK from disk: your JDK 27\n", "cps": 30},
+     {"k": "note", "at": 2.5, "dur": 5.5, "title": "File > Project Structure > SDKs", "rows": [["+  Add JDK from disk", "the folder of your JDK 27"], ["Example (Windows)", "C:\\Program Files\\Eclipse Adoptium\\jdk-27..."]]}
+    ]},
+    {"say": "This matters. Without a registered JDK, IntelliJ falls back to its own runtime. That's where the fallback SDK in the error came from.", "do": [
+     {"k": "callout", "dur": 5.5, "target": "editor", "match": "Add JDK from disk", "label": "No more fallback SDK"}
+    ]},
+    {"say": "On the Project page, set the SDK to 27, and the language level to 27.", "tts": "On the Project page, set the S D K to twenty-seven, and the language level to twenty-seven.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "- Project > SDK: 27, Language level: 27\n", "cps": 30}
+    ]},
+    {"say": "Then reload the Maven project, so IntelliJ reads java.version again, and rebuild.", "tts": "Then reload the Maven project, so IntelliJ reads java dot version again, and rebuild.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "- Maven tool window > Reload All Maven Projects\n- Build > Rebuild Project\n", "cps": 30},
+     {"k": "callout", "at": 2.5, "dur": 4.5, "target": "editor", "match": "Reload All Maven", "label": "Re-reads pom.xml"}
+    ], "hold": 0.5},
+    {"say": "Step four: fix B. Use it when you can't update IntelliJ right now.", "do": [{"k": "step", "n": 4}]},
+    {"say": "You still register JDK 27, and set it as the project SDK, just like before.", "tts": "You still register J D K twenty-seven, and set it as the project S D K, just like before.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "\n## 3. Fix B: keep your IntelliJ, build with Maven\n- Register JDK 27 and set it as the Project SDK (as above)\n", "cps": 30}
+    ]},
+    {"say": "Then open Settings, Build Tools, Maven, Runner. Tick: delegate IDE build and run actions to Maven.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "- Settings > Build Tools > Maven > Runner:\n  tick \"Delegate IDE build/run actions to Maven\"\n", "cps": 30},
+     {"k": "callout", "at": 3.0, "dur": 5, "target": "editor", "match": "Delegate IDE build", "label": "Maven does the build"}
+    ]},
+    {"say": "Now, when you click build or run, IntelliJ hands the work to Maven. And we already know Maven builds this project.", "do": [
+     {"k": "type", "path": "FIX-CHECKLIST.md", "text": "- Build > Rebuild Project\n", "cps": 30}
+    ], "hold": 0.5},
+    {"say": "Step five: test it.", "do": [{"k": "step", "n": 5}, {"k": "clear"}]},
+    {"say": "In IntelliJ, I rebuild the project. This time, no error.", "do": [
+     {"k": "note", "dur": 5, "title": "IntelliJ · Build > Rebuild Project", "text": "Build completed successfully"}
+    ]},
+    {"say": "I also check it from the terminal. Maven compiles the project.", "do": [
+     {"k": "cmd", "text": "./mvnw compile", "cps": 16, "out": ["[INFO] Compiling 1 source file with javac [debug release 27] to target\\classes", "[INFO] BUILD SUCCESS"]},
+     {"k": "callout", "at": 2.8, "dur": 4.5, "target": "term", "match": "release 27", "label": "Built for Java 27"}
+    ]},
+    {"say": "And when I run the app, it prints: running on Java 27.", "do": [
+     {"k": "cmd", "text": "./mvnw spring-boot:run", "cps": 16, "out": ["  .   ____          _", " :: Spring Boot ::                (v4.2.1)", "", "Running on Java 27"]},
+     {"k": "callout", "at": 3.2, "dur": 5, "target": "term", "match": "Running on Java 27", "label": "Java 27, no downgrade"}
+    ], "hold": 0.8}
+   ]
+  },
+  {
+   "type": "cards",
+   "chapter": "Tips",
+   "kicker": "**TIPS** · Avoid it next time",
+   "heading": "4 tips to [[avoid this error]]",
+   "cards": [
+    {"title": "Test with Maven first", "text": "`./mvnw compile` tells you if it's your code or the IDE"},
+    {"title": "Match IDE and Java", "text": "A new Java version needs a recent IntelliJ"},
+    {"title": "Always register a JDK", "text": "Don't let IntelliJ use its fallback runtime"},
+    {"title": "Stuck on an old IDE?", "text": "Java 25 is the current LTS and works everywhere"}
+   ],
+   "lines": [
+    {"say": "Four tips, so this doesn't happen again.", "do": [{"k": "show", "el": "heading"}]},
+    {"say": "One: when the IDE fails, build with Maven in the terminal first. It tells you right away if the problem is your code, or your IDE.", "do": [{"k": "show", "el": "card1"}]},
+    {"say": "Two: when you move to a brand-new Java version, update IntelliJ too.", "do": [{"k": "show", "el": "card2"}]},
+    {"say": "Three: always register a JDK for your project, so IntelliJ never uses its fallback runtime.", "do": [{"k": "show", "el": "card3"}]},
+    {"say": "And four: if you're stuck on an older IDE, Java 25 is the current long-term support release, and every recent tool supports it.", "do": [{"k": "show", "el": "card4"}], "hold": 0.6}
+   ]
+  },
+  {
+   "type": "checks",
+   "chapter": "Recap",
+   "heading": "Recap",
+   "items": [
+    "Target 5 = IntelliJ **couldn't read** your Java version",
+    "`./mvnw compile` works? Then it's the **IDE**, not your code",
+    "Update IntelliJ + register JDK 27, or [[delegate the build to Maven]]"
+   ],
+   "lines": [
+    {"say": "Let's recap.", "do": [{"k": "show", "el": "heading"}]},
+    {"say": "JVM target 5 means IntelliJ couldn't read your project's Java version.", "do": [{"k": "show", "el": "item1"}]},
+    {"say": "If Maven builds it from the terminal, the problem is the IDE, not your code.", "do": [{"k": "show", "el": "item2"}]},
+    {"say": "And the fix: update IntelliJ and register JDK 27. Or, delegate the build to Maven.", "tts": "And the fix: update IntelliJ and register J D K twenty-seven. Or, delegate the build to Maven.", "do": [{"k": "show", "el": "item3"}], "hold": 0.5}
+   ]
+  },
+  {
+   "type": "outro",
+   "title": "Thanks for [[watching]]",
+   "subtitle": "The demo project and the fix checklist are in the description",
+   "lines": [
+    {"say": "The demo project and the fix checklist are linked in the description, so you can try it yourself.", "do": [{"k": "show", "el": "line1"}]},
+    {"say": "If this helped, like the video, and subscribe to Zero Cost AI for more free tutorials. See you in the next one!", "do": [{"k": "show", "el": "line2"}], "hold": 1.5}
+   ]
+  }
+ ]
+}

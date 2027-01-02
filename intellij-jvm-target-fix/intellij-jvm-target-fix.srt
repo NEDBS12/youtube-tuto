@@ -1,0 +1,224 @@
+1
+00:00:00,600 --> 00:00:08,585
+You open your Spring Boot project in IntelliJ, click build, and get this: cannot compile module, configured for JVM target 5.
+
+2
+00:00:09,035 --> 00:00:12,843
+The strange part? The same project builds perfectly from the terminal.
+
+3
+00:00:13,293 --> 00:00:20,370
+In this video, you'll learn what this error really means, why it happens, and two ways to fix it, while keeping Java 27.
+
+4
+00:00:21,920 --> 00:00:23,724
+Let's read the error piece by piece.
+
+5
+00:00:24,174 --> 00:00:28,249
+The JVM target is the Java version your compiled classes are built for.
+
+6
+00:00:28,699 --> 00:00:35,713
+Target 5 is a very old default. You never asked for it. IntelliJ uses it when it couldn't read the version from your project.
+
+7
+00:00:36,163 --> 00:00:44,538
+Fallback SDK 25 means IntelliJ found no JDK for the project, so it fell back to the Java 25 runtime it ships with.
+
+8
+00:00:44,988 --> 00:00:49,936
+And a modern Java compiler can't build for Java 5 anymore. So the build stops.
+
+9
+00:00:51,386 --> 00:00:52,432
+So why does this happen?
+
+10
+00:00:52,882 --> 00:00:55,616
+Your pom.xml asks for Java 27.
+
+11
+00:00:56,066 --> 00:01:05,234
+When IntelliJ imports the Maven project, it translates that number into its own settings. But an IntelliJ release that is older than your Java version doesn't know it.
+
+12
+00:01:05,684 --> 00:01:13,184
+On top of that, no JDK is registered in IntelliJ. So it falls back to target 5, and its own Java 25.
+
+13
+00:01:13,634 --> 00:01:18,403
+The key point: Maven itself is fine. The problem is only inside IntelliJ.
+
+14
+00:01:19,853 --> 00:01:22,874
+There are two fixes. Both keep Java 27.
+
+15
+00:01:23,324 --> 00:01:33,623
+Fix A, the recommended one: update IntelliJ. Java 27 support arrived in version 2026.2. Then you register your JDK and reload Maven.
+
+16
+00:01:34,073 --> 00:01:42,650
+Fix B is for when you can't update right now. You let Maven do the build for IntelliJ. It works, but the editor may still underline the newest Java features.
+
+17
+00:01:44,200 --> 00:01:49,978
+Our example is a small Spring Boot app, set to Java 27. IntelliJ refuses to build it.
+
+18
+00:01:50,428 --> 00:01:54,540
+By the end, it builds, and it prints: running on Java 27.
+
+19
+00:01:56,090 --> 00:02:02,618
+Here's the project. The pom.xml uses the Spring Boot parent, and sets java.version to 27.
+
+20
+00:02:03,068 --> 00:02:06,073
+I click Build Project in IntelliJ, and here's the error.
+
+21
+00:02:06,523 --> 00:02:09,578
+Step one: read the error, and check it with Claude Code.
+
+22
+00:02:10,028 --> 00:02:13,410
+I start Claude Code in the project folder, and paste the error.
+
+23
+00:02:14,711 --> 00:02:19,632
+Claude doesn't guess. It reads the pom.xml, and checks which Java is installed.
+
+24
+00:02:20,082 --> 00:02:22,708
+Then it builds the project with Maven, from the terminal.
+
+25
+00:02:23,158 --> 00:02:30,135
+Build success. That's the most useful clue: the code and Maven are fine. The problem is IntelliJ's configuration.
+
+26
+00:02:31,085 --> 00:02:35,480
+Step two: find the exact cause. I'll write it down in a checklist as we go.
+
+27
+00:02:35,930 --> 00:02:40,637
+First, the Java version the project asks for, and the JDK you have installed.
+
+28
+00:02:41,313 --> 00:02:46,367
+Then Maven, from the terminal. If it says build success, you know the problem is in IntelliJ.
+
+29
+00:02:46,817 --> 00:02:50,089
+And finally, your IntelliJ version, under Help, About.
+
+30
+00:02:50,539 --> 00:03:00,606
+Each IntelliJ release knows the Java versions that existed when it came out. Java 26 support came in 2026.1, and Java 27 in 2026.2.
+
+31
+00:03:01,056 --> 00:03:07,673
+My IntelliJ was 2025.3. So it simply didn't know Java 27. That's the whole mystery.
+
+32
+00:03:08,623 --> 00:03:13,319
+Step three: fix A, update IntelliJ. This is the fix I recommend.
+
+33
+00:03:13,769 --> 00:03:18,427
+Go to Help, Check for Updates, and install a version that supports Java 27.
+
+34
+00:03:18,877 --> 00:03:30,118
+Next, register your JDK. Open File, Project Structure, SDKs. Click plus, then Add JDK from disk, and pick your JDK 27 folder.
+
+35
+00:03:30,568 --> 00:03:38,891
+This matters. Without a registered JDK, IntelliJ falls back to its own runtime. That's where the fallback SDK in the error came from.
+
+36
+00:03:39,341 --> 00:03:44,391
+On the Project page, set the SDK to 27, and the language level to 27.
+
+37
+00:03:44,841 --> 00:03:50,022
+Then reload the Maven project, so IntelliJ reads java.version again, and rebuild.
+
+38
+00:03:50,972 --> 00:03:55,152
+Step four: fix B. Use it when you can't update IntelliJ right now.
+
+39
+00:03:55,602 --> 00:04:01,262
+You still register JDK 27, and set it as the project SDK, just like before.
+
+40
+00:04:01,712 --> 00:04:08,723
+Then open Settings, Build Tools, Maven, Runner. Tick: delegate IDE build and run actions to Maven.
+
+41
+00:04:09,173 --> 00:04:15,870
+Now, when you click build or run, IntelliJ hands the work to Maven. And we already know Maven builds this project.
+
+42
+00:04:16,820 --> 00:04:18,276
+Step five: test it.
+
+43
+00:04:18,726 --> 00:04:22,737
+In IntelliJ, I rebuild the project. This time, no error.
+
+44
+00:04:23,187 --> 00:04:26,647
+I also check it from the terminal. Maven compiles the project.
+
+45
+00:04:27,097 --> 00:04:30,520
+And when I run the app, it prints: running on Java 27.
+
+46
+00:04:32,270 --> 00:04:34,456
+Four tips, so this doesn't happen again.
+
+47
+00:04:34,906 --> 00:04:42,906
+One: when the IDE fails, build with Maven in the terminal first. It tells you right away if the problem is your code, or your IDE.
+
+48
+00:04:43,356 --> 00:04:47,372
+Two: when you move to a brand-new Java version, update IntelliJ too.
+
+49
+00:04:47,822 --> 00:04:53,859
+Three: always register a JDK for your project, so IntelliJ never uses its fallback runtime.
+
+50
+00:04:54,309 --> 00:05:02,072
+And four: if you're stuck on an older IDE, Java 25 is the current long-term support release, and every recent tool supports it.
+
+51
+00:05:03,622 --> 00:05:04,331
+Let's recap.
+
+52
+00:05:04,781 --> 00:05:08,896
+JVM target 5 means IntelliJ couldn't read your project's Java version.
+
+53
+00:05:09,346 --> 00:05:13,779
+If Maven builds it from the terminal, the problem is the IDE, not your code.
+
+54
+00:05:14,229 --> 00:05:20,949
+And the fix: update IntelliJ and register JDK 27. Or, delegate the build to Maven.
+
+55
+00:05:22,399 --> 00:05:27,392
+The demo project and the fix checklist are linked in the description, so you can try it yourself.
+
+56
+00:05:27,842 --> 00:05:34,014
+If this helped, like the video, and subscribe to Zero Cost AI for more free tutorials. See you in the next one!
+
